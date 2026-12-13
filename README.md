@@ -6,7 +6,7 @@ Bộ quy trình và tiêu chuẩn để dùng Claude Code (coding agent) làm vi
 
 - Một bộ nguyên tắc chung cho mọi dự án, không viết lại mỗi lần.
 - Claude Code luôn phân tích, lập kế hoạch, triển khai, kiểm chứng rồi mới báo hoàn thành.
-- Tái sử dụng được cho Mini CRM, n8n automation, AI document assistant và các dự án sau.
+- Tái sử dụng được cho Mini CRM, AI document assistant và các dự án sau.
 
 ## Cấu trúc
 

@@ -34,7 +34,6 @@ Chỉ dẫn mẫu cho Claude Code. Copy file này vào gốc từng dự án r�
 - Frontend: React, Next.js, TypeScript, Tailwind CSS, shadcn/ui
 - Backend: Java 21, Spring Boot, Spring Security (JWT), Spring Data JPA
 - Database: PostgreSQL
-- Automation: n8n
 - Testing: JUnit, Mockito, Playwright
 
 ## Dữ liệu nhạy cảm
