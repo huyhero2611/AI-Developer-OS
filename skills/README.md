@@ -1,10 +1,17 @@
 # Skills
 
-6 skills đầu tiên sẽ được bổ sung ở Phase 1 (ngày 3-5):
+Mỗi skill là một thư mục có file `SKILL.md`. Danh sách đầy đủ và thứ tự ưu tiên nằm trong Notion.
+
+## Đã có
 
 - requirement-analysis
+- minimal-code
+
+## Sắp làm (P1)
+
 - solution-architecture
-- frontend-development
 - backend-development
 - testing-engineering
 - code-review
+
+Nguồn tham khảo và giấy phép: xem `../CREDITS.md`.
