@@ -29,6 +29,32 @@ Chỉ dẫn mẫu cho Claude Code. Copy file này vào gốc từng dự án r�
 - `shared/testing-standards.md`
 - `shared/delivery-standards.md`
 
+## Skills cần dùng
+
+Các skill nằm trong thư mục `skills/` của repo AI-Developer-OS. Khi dùng cho một dự án, copy các thư mục skill cần thiết vào `.claude/skills/` của dự án đó.
+
+| Skill | Dùng khi |
+|---|---|
+| `requirement-analysis` | Nhận yêu cầu hoặc tính năng mới, trước khi lập kế hoạch |
+| `solution-architecture` | Yêu cầu đã duyệt, trước khi triển khai tính năng chạm database, API hoặc nhiều module |
+| `minimal-code` | Mỗi khi sắp viết hoặc sửa code |
+| `backend-development` | Viết hoặc sửa Java và Spring Boot |
+| `frontend-development` | Viết hoặc sửa giao diện Next.js và TypeScript |
+| `testing-engineering` | Viết test, sửa lỗi, debug, và trước khi báo hoàn thành |
+| `code-review` | Tự review diff trước khi báo xong, hoặc review thay đổi của người khác |
+| `git-commit-and-pr` | Tạo nhánh, commit, đẩy code, viết mô tả pull request |
+| `project-context-mini-crm` | Làm việc trong dự án Mini CRM |
+
+Thứ tự thông thường cho một tính năng:
+
+1. `requirement-analysis`, chờ duyệt.
+2. `solution-architecture`, chờ duyệt.
+3. Triển khai từng bước nhỏ với `minimal-code` cùng skill của lớp đang làm (`backend-development` hoặc `frontend-development`), viết test theo `testing-engineering`.
+4. `code-review` trên chính diff của mình.
+5. `git-commit-and-pr`.
+
+Nếu một skill chưa có hoặc phần nào trong skill ghi `CHƯA ĐIỀN`, hỏi người dùng thay vì tự đoán.
+
 ## Công nghệ mặc định
 
 - Frontend: React, Next.js, TypeScript, Tailwind CSS, shadcn/ui
