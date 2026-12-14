@@ -22,3 +22,10 @@ Bộ skills trong repo này là của riêng chủ repo. Các repo bên dưới 
 |---|---|---|---|
 | requirement-analysis | anthropics/skills | Chỉ định dạng | Nội dung quy trình và mẫu đầu ra viết mới |
 | minimal-code | pstack | Chỉ ý tưởng | Ý tưởng "ít code hơn" và đo phạm vi ảnh hưởng (blast radius). Chỉ biết tên và mô tả ngắn qua bài viết của bên thứ ba, chưa đọc nội dung gốc. Toàn bộ nội dung viết mới |
+| solution-architecture | claude-code-java (architecture-review) | Chỉ tên skill | Chưa đọc được nội dung gốc (dịch vụ đọc web bị giới hạn lượt truy cập). Quy trình, mẫu đầu ra và mẫu ADR viết mới |
+| backend-development | claude-code-java (spring-boot-patterns, jpa-patterns) | Chỉ tên skill | Chưa đọc được nội dung gốc. Quy ước viết từ kiến thức chuẩn của Spring Boot, JPA và Spring Security |
+| testing-engineering | pstack (tdd, kiểm chứng thực tế), claude-code-java (test-quality) | Chỉ tên skill và ý tưởng | Chưa đọc nội dung gốc của cả hai. Quy trình TDD, debug và chọn tầng test viết mới |
+| code-review | claude-code-java (java-code-review, security-audit), pstack | Chỉ tên skill và ý tưởng | Chưa đọc nội dung gốc. Checklist và mẫu báo cáo viết mới, đối chiếu với `shared/delivery-standards.md` |
+| frontend-development | Không có | Không | Viết mới theo stack Next.js, TypeScript, Tailwind, shadcn/ui |
+| project-context-mini-crm | Không có | Không | Viết mới. Nhiều phần còn `CHƯA ĐIỀN` chờ bước thiết kế |
+| git-commit-and-pr | claude-code-java (git-commit) | Chỉ tên skill | Chưa đọc nội dung gốc. Quy tắc viết mới |
