@@ -13,13 +13,15 @@ Bộ quy trình và tiêu chuẩn để dùng Claude Code (coding agent) làm vi
 ```
 AI-Developer-OS/
 ├── README.md
+├── CREDITS.md                   # Nguồn tham khảo và giấy phép
 ├── shared/                      # Tiêu chuẩn dùng chung
 │   ├── engineering-principles.md
 │   ├── coding-standards.md
 │   ├── security-standards.md
 │   ├── testing-standards.md
 │   └── delivery-standards.md
-├── skills/                      # Skills cho Claude Code (bổ sung ngày 3-5)
+├── skills/                      # Skills cho Claude Code
+├── evals/                       # Task mẫu và repo thử để kiểm tra skills
 └── claude/
     └── CLAUDE.md                # Chỉ dẫn mẫu, copy vào gốc từng dự án
 ```

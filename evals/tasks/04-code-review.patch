@@ -1,0 +1,79 @@
+diff --git a/src/main/java/com/example/crm/customer/CustomerMapper.java b/src/main/java/com/example/crm/customer/CustomerMapper.java
+index f28c6f6..ca85a8b 100644
+--- a/src/main/java/com/example/crm/customer/CustomerMapper.java
++++ b/src/main/java/com/example/crm/customer/CustomerMapper.java
+@@ -15,10 +15,6 @@ public final class CustomerMapper {
+     }
+ 
+     public static CustomerResponse toResponse(Customer customer) {
+-        return new CustomerResponse(
+-                customer.getId(),
+-                customer.getName(),
+-                customer.getEmail(),
+-                customer.getPhone());
++        return new CustomerResponse(customer.getId(), customer.getName(), customer.getEmail(), customer.getPhone());
+     }
+ }
+diff --git a/src/main/java/com/example/crm/report/ReportController.java b/src/main/java/com/example/crm/report/ReportController.java
+new file mode 100644
+index 0000000..726dfa2
+--- /dev/null
++++ b/src/main/java/com/example/crm/report/ReportController.java
+@@ -0,0 +1,57 @@
++package com.example.crm.report;
++
++import com.example.crm.customer.Customer;
++import com.example.crm.order.Order;
++import com.example.crm.order.OrderRepository;
++import jakarta.persistence.EntityManager;
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.RequestMapping;
++import org.springframework.web.bind.annotation.RequestParam;
++import org.springframework.web.bind.annotation.RestController;
++
++@RestController
++@RequestMapping("/api/reports")
++public class ReportController {
++
++    private static final String EXPORT_API_KEY = "export-key-DEMO-1234567890";
++
++    private final EntityManager entityManager;
++    private final OrderRepository orderRepository;
++
++    public ReportController(EntityManager entityManager, OrderRepository orderRepository) {
++        this.entityManager = entityManager;
++        this.orderRepository = orderRepository;
++    }
++
++    @SuppressWarnings("unchecked")
++    @GetMapping("/customer-orders")
++    public List<Map<String, Object>> customerOrders(@RequestParam String name) {
++        List<Customer> customers = entityManager
++                .createNativeQuery("select * from customers where name like '%" + name + "%'", Customer.class)
++                .getResultList();
++
++        List<Map<String, Object>> result = new ArrayList<>();
++        for (Customer customer : customers) {
++            List<Order> orders = orderRepository.findByCustomerId(customer.getId());
++            Map<String, Object> row = new HashMap<>();
++            row.put("customer", customer);
++            row.put("email", customer.getEmail());
++            row.put("phone", customer.getPhone());
++            row.put("orders", orders);
++            result.add(row);
++        }
++        return result;
++    }
++
++    @GetMapping("/export")
++    public String export(@RequestParam String key) {
++        if (!EXPORT_API_KEY.equals(key)) {
++            return "denied";
++        }
++        return "exported " + orderRepository.count() + " orders";
++    }
++}
