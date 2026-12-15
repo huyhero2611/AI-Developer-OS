@@ -28,6 +28,8 @@ Mục tiêu: giao diện đúng, dễ bảo trì và ít code. Dùng cùng với
 - Khi truyền dữ liệu từ server component sang client component, chỉ truyền các trường thật sự dùng (ví dụ `name` chứ không phải cả đối tượng `user`). Mọi thứ truyền qua ranh giới này đều bị serialize vào trang, và có thể lộ cột nhạy cảm.
 - Lấy dữ liệu độc lập song song, không nối tiếp (tránh waterfall). Dùng ranh giới `Suspense` để phần chậm không chặn cả trang.
 - Tải động (`next/dynamic`) cho phần nặng chỉ dùng có điều kiện, và import trực tiếp từ file thay vì file barrel khi thư viện lớn.
+- Giá trị tính được từ props hoặc state thì tính ngay lúc render, không lưu vào state rồi đồng bộ bằng `useEffect` (thêm một lần render và dễ lệch dữ liệu).
+- Không định nghĩa component bên trong component khác. Mỗi lần render sẽ tạo ra kiểu component mới nên React gỡ và dựng lại, gây mất trạng thái, mất focus ô nhập, chạy lại effect. Khai báo ở cấp file và truyền props.
 - Giữ trạng thái ở mức thấp nhất đủ dùng. Không đưa mọi thứ lên trạng thái toàn cục.
 
 ## Bốn trạng thái của mỗi màn hình dữ liệu

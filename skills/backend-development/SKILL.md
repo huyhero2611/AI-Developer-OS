@@ -56,7 +56,11 @@ prisma/
 
 - Thao tác độc lập thì chạy song song bằng `Promise.all`, không `await` nối tiếp từng cái (tránh waterfall). Bắt đầu việc không phụ thuộc sớm, `await` sau.
 - Không giữ dữ liệu riêng của từng request trong biến cấp module có thể bị ghi đè. Nhiều request chạy đồng thời trong một tiến trình nên dữ liệu người dùng này có thể lọt sang người dùng khác. Truyền dữ liệu qua tham số. Ngoại lệ an toàn: cấu hình bất biến, singleton như Prisma client.
-- Việc không cần chờ để trả phản hồi (ghi log, gửi thông báo) tách khỏi đường trả lời chính.
+- Dữ liệu lồng nhau (ví dụ lấy danh sách, rồi lấy chủ sở hữu của từng phần tử): nối bước phụ thuộc vào ngay promise của từng phần tử (`ids.map(id => getA(id).then(a => getB(a.ownerId)))`), đừng đợi cả đợt đầu xong mới bắt đầu đợt hai.
+- Việc không cần chờ để trả phản hồi (ghi log, gửi thông báo) chạy sau khi đã trả lời bằng `after()` của `next/server`, không `await` trước khi trả. Không dùng cho việc mà client cần kết quả.
+- Trong server component, hàm lấy dữ liệu bị gọi lặp trong cùng một request (kiểm tra phiên, đọc người dùng hiện tại) bọc bằng `React.cache()`. Tham số phải là giá trị nguyên thủy, truyền đối tượng mới mỗi lần thì cache không bao giờ trúng. `fetch` của Next.js đã tự được ghi nhớ, không cần bọc.
+- Tài nguyên tĩnh (file mẫu, font, cấu hình) đọc một lần ở cấp module, không đọc lại trong mỗi request. Không áp dụng cho dữ liệu của từng người dùng hay file đổi lúc chạy.
+- Không thêm cache giữa các request (LRU, Redis) khi chưa có số liệu chứng minh cần. Dữ liệu CRM đổi liên tục nên cache phải có kế hoạch xóa khi dữ liệu đổi, và môi trường serverless không đảm bảo bộ nhớ được giữ giữa các lần gọi.
 
 ## Xử lý lỗi
 
