@@ -1,11 +1,11 @@
 # AI-Developer-OS
 
-Bộ quy trình và tiêu chuẩn để dùng Claude Code (coding agent) làm việc nhất quán trên các dự án freelance.
+Bộ quy trình và tiêu chuẩn để dùng Codex hoặc Claude Code nhất quán trên các dự án freelance.
 
 ## Mục tiêu
 
 - Một bộ nguyên tắc chung cho mọi dự án, không viết lại mỗi lần.
-- Claude Code luôn phân tích, lập kế hoạch, triển khai, kiểm chứng rồi mới báo hoàn thành.
+- Coding agent phân tích, lập kế hoạch phù hợp với phạm vi, triển khai và kiểm chứng trước khi báo hoàn thành.
 - Tái sử dụng được cho Mini CRM, AI document assistant và các dự án sau.
 
 ## Cấu trúc
@@ -13,6 +13,8 @@ Bộ quy trình và tiêu chuẩn để dùng Claude Code (coding agent) làm vi
 ```
 AI-Developer-OS/
 ├── README.md
+├── AGENTS.md                   # Chỉ dẫn cho Codex trong repo này
+├── .agents/skills/             # Skills cho Codex
 ├── CREDITS.md                   # Nguồn tham khảo và giấy phép
 ├── shared/                      # Tiêu chuẩn dùng chung
 │   ├── engineering-principles.md
@@ -36,16 +38,23 @@ AI-Developer-OS/
 
 Giao từng tính năng một, không giao cả sản phẩm trong một prompt.
 
-## Skills dự kiến (6 skills đầu tiên)
+## Sử dụng skills
 
-| Skill | Mục tiêu |
-|---|---|
-| requirement-analysis | Phân tích yêu cầu |
-| solution-architecture | Thiết kế giải pháp |
-| frontend-development | React / Next.js |
-| backend-development | Next.js server, Prisma, Zod |
-| testing-engineering | Kiểm thử |
-| code-review | Review code |
+- **Codex:** mở repo và gọi skill theo tên, ví dụ `$freelance-requirement-analysis`. Với dự án khác, sao chép thư mục skill cần dùng vào `.agents/skills/` của dự án đó. Các skill không cần bộ Claude để chạy. Đặt chỉ dẫn riêng của dự án trong `AGENTS.md` của dự án đó.
+- **Claude Code:** tiếp tục dùng bộ [`skills/`](./skills/) và mẫu [`CLAUDE.md`](./claude/CLAUDE.md). Khi đưa sang dự án khác, đặt các thư mục skill trong `.claude/skills/`.
+| Codex (`.agents/skills/`) | Claude Code (`skills/`) | Dùng khi |
+|---|---|---|
+| `freelance-requirement-analysis` | `requirement-analysis` | Chốt phạm vi và nghiệm thu |
+| `freelance-minimal-code` | `minimal-code` | Giữ thay đổi nhỏ, tái sử dụng code |
+| `freelance-solution-architecture` | `solution-architecture` | Thiết kế API, dữ liệu và module |
+| `freelance-backend-development` | `backend-development` | Next.js server, Prisma, Zod |
+| `freelance-frontend-development` | `frontend-development` | Next.js UI, form và trạng thái dữ liệu |
+| `freelance-testing-engineering` | `testing-engineering` | Debug, kiểm thử và xác minh |
+| `freelance-code-review` | `code-review` | Rà diff và báo phát hiện |
+| `freelance-project-context-mini-crm` | `project-context-mini-crm` | Tra cứu phạm vi và quyết định Mini CRM |
+| `freelance-git-commit-and-pr` | `git-commit-and-pr` | Commit và PR khi được yêu cầu |
+
+Tiền tố `freelance-` phân biệt bộ Codex của repo với skill trùng mục đích có sẵn trong trình chạy. Xem [cách chạy eval A/B](./evals/README.md#chạy-với-codex) trước khi kết luận skill giúp cải thiện kết quả.
 
 ## Lưu ý
 

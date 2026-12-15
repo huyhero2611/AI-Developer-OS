@@ -43,6 +43,14 @@ evals/
 
 Nếu muốn kết quả đáng tin hơn, chạy mỗi điều kiện 2 đến 3 lần cho mỗi task, vì đầu ra có phần ngẫu nhiên.
 
+### Chạy với Codex
+
+- Dùng bản sandbox riêng ngoài repo, không nằm dưới thư mục có bộ skill đang thử. Mỗi lượt bắt đầu từ cùng baseline, trong phiên mới và dùng cùng model/cấu hình. Giữ `tasks/` và đáp án bên ngoài workspace của phiên eval; chỉ cung cấp đề bài và fixture được nêu trong đề.
+- **A (không có bộ freelance):** không đưa `.agents/skills/` của AI-Developer-OS vào sandbox. Kiểm tra bộ `freelance-*` không khả dụng từ cấp cha hoặc cấp người dùng.
+- **B (có bộ freelance):** sao chép 9 thư mục skill Codex vào `.agents/skills/` của sandbox. Không sao chép chỉ dẫn gốc của AI-Developer-OS hay thay đổi prompt; như vậy chỉ bộ skill khác giữa A và B. Xác nhận phiên B nhận diện bộ skill trước khi nhập cùng đề bài.
+- Giữ tên `freelance-*` tương ứng khi chấm; với task review chỉ cung cấp diff làm đầu vào review. Nếu muốn thử việc gọi `$skill` tường minh, ghi thành lượt riêng, không gộp vào kết quả tự chọn skill.
+- Ghi rõ agent, model, phiên bản/commit của skill và điều kiện chạy khi lưu bảng điểm. Không so sánh điểm giữa hai agent như thể chỉ skill thay đổi.
+
 ## Chấm điểm
 
 Mỗi file task có danh sách tiêu chí, mỗi tiêu chí 1 điểm (đạt hoặc không). Chấm tay, ghi vào `results/` theo mẫu `results/TEMPLATE.md`.
