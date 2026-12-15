@@ -52,6 +52,12 @@ prisma/
 - Trả dữ liệu qua mapper, không trả model Prisma thẳng ra ngoài (tránh lộ cột nội bộ và lộ cấu trúc bảng).
 - Danh sách luôn phân trang, có giới hạn kích thước trang tối đa.
 
+## Hiệu năng phía server
+
+- Thao tác độc lập thì chạy song song bằng `Promise.all`, không `await` nối tiếp từng cái (tránh waterfall). Bắt đầu việc không phụ thuộc sớm, `await` sau.
+- Không giữ dữ liệu riêng của từng request trong biến cấp module có thể bị ghi đè. Nhiều request chạy đồng thời trong một tiến trình nên dữ liệu người dùng này có thể lọt sang người dùng khác. Truyền dữ liệu qua tham số. Ngoại lệ an toàn: cấu hình bất biến, singleton như Prisma client.
+- Việc không cần chờ để trả phản hồi (ghi log, gửi thông báo) tách khỏi đường trả lời chính.
+
 ## Xử lý lỗi
 
 - Dùng lỗi nghiệp vụ riêng (không tìm thấy, xung đột, không đủ quyền) và chuyển sang mã HTTP ở một nơi (`handleError`).
@@ -79,6 +85,7 @@ prisma/
 
 - Xác thực bằng JWT hoặc session (chốt ở bước thiết kế), lưu bằng cookie `httpOnly`. Token có thời hạn ngắn, kiểm tra ở mọi request.
 - Băm mật khẩu bằng bcrypt hoặc argon2. Không bao giờ lưu hay log mật khẩu.
+- Server action là endpoint công khai, ai cũng gọi trực tiếp được. Mỗi action phải tự validate đầu vào, xác thực và phân quyền bên trong, không dựa vào middleware, layout hay trang gọi nó.
 - Phân quyền kiểm tra ở server cho từng route và action. Middleware của Next.js chỉ là lớp ngoài cùng, không thay thế việc kiểm tra trong service.
 - Secrets đọc từ biến môi trường. Biến có tiền tố `NEXT_PUBLIC_` bị lộ ra trình duyệt, tuyệt đối không đặt secret ở đó.
 - Không import mã trong `src/server/` vào client component. Dùng `import "server-only"` ở các file chỉ được chạy trên server.

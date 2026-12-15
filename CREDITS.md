@@ -13,7 +13,7 @@ Bộ skills trong repo này là của riêng chủ repo. Các repo bên dưới 
 | Nguồn | Dùng để | Giấy phép (theo thông tin đã đọc) |
 |---|---|---|
 | [anthropics/skills](https://github.com/anthropics/skills) | Chuẩn định dạng `SKILL.md` (frontmatter `name`, `description`, rồi nội dung hướng dẫn) và thư mục `template/` | Repo ghi nhiều skill theo Apache 2.0 và có file `THIRD_PARTY_NOTICES.md`. Cần đọc file đó trước khi lấy nội dung cụ thể |
-| [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) (ứng viên, chưa chốt) | Tham khảo skill `react-best-practices` cho phần React và Next.js. Đã đọc phần mô tả của `SKILL.md`, chưa đọc từng file trong `rules/` | MIT theo thông tin đã đọc, cần kiểm tra file LICENSE trước khi lấy nội dung |
+| [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | Tham khảo skill `react-best-practices` (70 quy tắc, 8 nhóm) cho phần React và Next.js. Đã đọc `SKILL.md` và 4 file quy tắc: `server-auth-actions`, `server-no-shared-module-state`, `async-api-routes`, `server-serialization`. Chưa đọc các quy tắc còn lại | Frontmatter của `SKILL.md` ghi MIT. Chưa đọc được file LICENSE của repo (tải lỗi), nên chỉ lấy ý tưởng và viết lại bằng lời của mình |
 | [pstack (cursor/plugins)](https://github.com/cursor/plugins/tree/main/pstack) | Tham khảo triết lý viết ít code hơn và kiểm chứng thực tế | Giấy phép riêng của thư mục pstack chưa xác nhận. Chỉ lấy ý tưởng, không lấy nội dung |
 
 ### Thay đổi nguồn
@@ -27,9 +27,9 @@ Dự án chuyển từ Java và Spring Boot sang Next.js fullstack với Prisma,
 | requirement-analysis | anthropics/skills | Chỉ định dạng | Nội dung quy trình và mẫu đầu ra viết mới |
 | minimal-code | pstack | Chỉ ý tưởng | Ý tưởng "ít code hơn" và đo phạm vi ảnh hưởng (blast radius). Chỉ biết tên và mô tả ngắn qua bài viết của bên thứ ba, chưa đọc nội dung gốc. Toàn bộ nội dung viết mới |
 | solution-architecture | Không có | Không | Quy trình, mẫu đầu ra và mẫu ADR viết mới |
-| backend-development | Không có | Không | Viết mới từ kiến thức chuẩn của Next.js, Prisma, Zod. Chưa đối chiếu với tài liệu tham khảo bên ngoài |
+| backend-development | vercel-labs/agent-skills (server-auth-actions, server-no-shared-module-state, async-api-routes) | Chỉ ý tưởng | Ba quy tắc: server action là endpoint công khai, không giữ dữ liệu request ở biến module, chạy song song thao tác độc lập. Viết lại bằng lời của mình. Phần còn lại (Prisma, Zod, migration) viết mới từ kiến thức chuẩn |
 | testing-engineering | pstack (tdd, kiểm chứng thực tế) | Chỉ ý tưởng | Chưa đọc nội dung gốc của pstack. Quy trình TDD, debug và chọn tầng test (Vitest, Playwright) viết mới |
 | code-review | pstack | Chỉ ý tưởng | Chưa đọc nội dung gốc của pstack. Checklist và mẫu báo cáo viết mới, đối chiếu với `shared/delivery-standards.md` |
-| frontend-development | Không có | Không | Viết mới theo stack Next.js, TypeScript, Tailwind, shadcn/ui |
+| frontend-development | vercel-labs/agent-skills (server-serialization, async-, bundle-) | Chỉ ý tưởng | Quy tắc chỉ truyền trường cần dùng qua ranh giới server/client, tránh waterfall, tải động. Viết lại bằng lời của mình. Phần còn lại viết mới theo stack Next.js, TypeScript, Tailwind, shadcn/ui. Các quy tắc re-render và JavaScript của repo chưa đọc, chưa đưa vào |
 | project-context-mini-crm | Không có | Không | Viết mới. Nhiều phần còn `CHƯA ĐIỀN` chờ bước thiết kế |
 | git-commit-and-pr | Không có | Không | Quy tắc viết mới |

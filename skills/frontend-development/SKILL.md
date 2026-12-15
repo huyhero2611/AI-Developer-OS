@@ -25,6 +25,9 @@ Mục tiêu: giao diện đúng, dễ bảo trì và ít code. Dùng cùng với
 - Với Next.js, phân biệt rõ phần chạy trên server và phần chạy trên client; chỉ đánh dấu component là client (`"use client"`) khi thật sự cần trạng thái hoặc sự kiện của trình duyệt.
 - Trong dự án fullstack, không gọi Prisma và không import mã `src/server/` trong client component. Server component gọi service, client component gọi API hoặc server action.
 - Dùng lại schema Zod của server cho form để quy tắc validate chỉ có một nguồn, và vẫn validate lại ở server.
+- Khi truyền dữ liệu từ server component sang client component, chỉ truyền các trường thật sự dùng (ví dụ `name` chứ không phải cả đối tượng `user`). Mọi thứ truyền qua ranh giới này đều bị serialize vào trang, và có thể lộ cột nhạy cảm.
+- Lấy dữ liệu độc lập song song, không nối tiếp (tránh waterfall). Dùng ranh giới `Suspense` để phần chậm không chặn cả trang.
+- Tải động (`next/dynamic`) cho phần nặng chỉ dùng có điều kiện, và import trực tiếp từ file thay vì file barrel khi thư viện lớn.
 - Giữ trạng thái ở mức thấp nhất đủ dùng. Không đưa mọi thứ lên trạng thái toàn cục.
 
 ## Bốn trạng thái của mỗi màn hình dữ liệu
