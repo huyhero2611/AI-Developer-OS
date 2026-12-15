@@ -38,7 +38,7 @@ Các skill nằm trong thư mục `skills/` của repo AI-Developer-OS. Khi dùn
 | `requirement-analysis` | Nhận yêu cầu hoặc tính năng mới, trước khi lập kế hoạch |
 | `solution-architecture` | Yêu cầu đã duyệt, trước khi triển khai tính năng chạm database, API hoặc nhiều module |
 | `minimal-code` | Mỗi khi sắp viết hoặc sửa code |
-| `backend-development` | Viết hoặc sửa Java và Spring Boot |
+| `backend-development` | Viết hoặc sửa phần server của Next.js (route handler, service, Prisma, Zod) |
 | `frontend-development` | Viết hoặc sửa giao diện Next.js và TypeScript |
 | `testing-engineering` | Viết test, sửa lỗi, debug, và trước khi báo hoàn thành |
 | `code-review` | Tự review diff trước khi báo xong, hoặc review thay đổi của người khác |
@@ -57,10 +57,12 @@ Nếu một skill chưa có hoặc phần nào trong skill ghi `CHƯA ĐIỀN`, 
 
 ## Công nghệ mặc định
 
-- Frontend: React, Next.js, TypeScript, Tailwind CSS, shadcn/ui
-- Backend: Java 21, Spring Boot, Spring Security (JWT), Spring Data JPA
-- Database: PostgreSQL
-- Testing: JUnit, Mockito, Playwright
+- Kiến trúc: Next.js (App Router) fullstack, một dự án TypeScript duy nhất. Route handler mỏng, logic ở `src/server/<module>/`.
+- Ngôn ngữ: TypeScript `strict`
+- Frontend: React, Next.js, Tailwind CSS, shadcn/ui
+- Backend: route handler và service trong Next.js, Zod để validate, xác thực JWT hoặc session (chốt ở bước thiết kế)
+- Database: PostgreSQL, truy cập bằng Prisma, migration bằng `prisma migrate`
+- Testing: Vitest, Playwright
 
 ## Dữ liệu nhạy cảm
 

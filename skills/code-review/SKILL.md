@@ -38,11 +38,14 @@ Mục tiêu: bắt lỗi thật và lệch hướng trước khi merge. Review �
 **Bảo mật**
 - Không có secrets, token, dữ liệu thật trong code, log hoặc lịch sử commit.
 - Có xác thực và phân quyền ở backend cho mọi endpoint mới.
-- Dữ liệu đầu vào được validate, truy vấn tham số hóa, không phơi bày thông tin nội bộ qua lỗi.
+- Dữ liệu đầu vào được validate (Zod), truy vấn tham số hóa (không có `$queryRawUnsafe` hay SQL ghép chuỗi), không phơi bày thông tin nội bộ qua lỗi.
+- Không trả model Prisma thô hay cột nhạy cảm ra phản hồi. Không có secret trong biến `NEXT_PUBLIC_` hay trong query string.
+- Mã trong `src/server/` không bị import vào client component.
 
 **Database và hiệu năng**
 - Có migration cần thiết, an toàn với dữ liệu hiện có.
-- Không có N+1 trên luồng chính, danh sách lớn có phân trang, cột tìm kiếm có chỉ mục.
+- Không có N+1 trên luồng chính (không gọi Prisma trong vòng lặp, dùng `include`, `select` hoặc `in`), danh sách lớn có phân trang, cột tìm kiếm có chỉ mục (`@@index`).
+- Route handler mỏng: không chứa logic nghiệp vụ, không gọi Prisma trực tiếp.
 
 **API và tương thích**
 - Hợp đồng API khớp thiết kế, không phá vỡ client hiện có mà chưa báo.

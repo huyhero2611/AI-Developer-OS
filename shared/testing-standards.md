@@ -10,8 +10,8 @@
 
 | Tầng | Công cụ | Phạm vi |
 |---|---|---|
-| Unit | JUnit, Mockito | Logic trong service, hàm tiện ích |
-| Integration / API | Spring Boot Test, Testcontainers (PostgreSQL) | Controller, repository, luồng nhiều lớp |
+| Unit | Vitest | Logic trong service, hàm tiện ích, schema Zod |
+| Integration / API | Vitest, gọi route handler với database test thật | Route handler, repository, luồng nhiều lớp |
 | End-to-end | Playwright | Luồng quan trọng của người dùng |
 
 ## Cần có cho mỗi tính năng
@@ -24,5 +24,5 @@
 ## Trước khi báo hoàn thành
 
 1. Chạy toàn bộ test liên quan và ghi lại kết quả.
-2. Chạy lint và build.
+2. Chạy kiểm tra kiểu (`tsc --noEmit`), lint và build.
 3. Xem lại diff để chắc không sửa nhầm module khác.

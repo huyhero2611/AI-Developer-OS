@@ -15,7 +15,7 @@
 ## Dữ liệu đầu vào
 
 - Validate và làm sạch mọi dữ liệu từ người dùng.
-- Dùng truy vấn tham số hóa (JPA, prepared statement), không ghép chuỗi SQL.
+- Dùng truy vấn tham số hóa (Prisma Client, `$queryRaw` dạng tagged template), không dùng `$queryRawUnsafe` với dữ liệu người dùng, không ghép chuỗi SQL.
 - Giới hạn kích thước và loại file khi upload.
 
 ## Dữ liệu và quyền riêng tư

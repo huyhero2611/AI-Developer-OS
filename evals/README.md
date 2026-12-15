@@ -7,7 +7,7 @@ Mục tiêu: kiểm tra xem bộ skills có làm Claude Code làm việc tốt h
 ```
 evals/
 ├── README.md               # File này
-├── sandbox/crm-sandbox/    # Dự án Spring Boot nhỏ để thử (Customer, Order)
+├── sandbox/crm-sandbox/    # Dự án Next.js + Prisma nhỏ để thử (Customer, Order)
 ├── tasks/                  # 4 task mẫu, tiêu chí chấm và đáp án
 └── results/                # Nơi ghi kết quả mỗi lần chạy
 ```
@@ -23,9 +23,9 @@ evals/
 
 **Chuẩn bị một lần (ví dụ trên máy Windows):**
 
-1. Cần JDK 21 và Maven. Chạy `mvn test` trong `sandbox/crm-sandbox` để chắc nó build và test xanh trước khi thử bất cứ gì. (Người soạn chưa chạy được bước này vì môi trường soạn không tải được thư viện Maven. Nếu có lỗi, ghi lại để sửa sandbox.)
-2. Copy thư mục `sandbox/crm-sandbox` ra ngoài repo AI-Developer-OS, ví dụ `D:\Freelance\Projects\crm-sandbox-eval`.
-3. Trong thư mục đó chạy `git init`, `git add .`, `git commit -m "baseline"`.
+1. Cần Node.js 20 trở lên. Chạy `npm install`, rồi `npm test` và `npm run typecheck` trong `sandbox/crm-sandbox` để chắc cả hai xanh trước khi thử bất cứ gì. (Người soạn đã chạy được `npm test` với 8 test, `tsc --noEmit` và `next build` trong môi trường của mình, nhưng `npm install` đầy đủ kèm bước `prisma generate` tự động chưa thử trên máy thật. Nếu có lỗi, ghi lại để sửa sandbox.)
+2. Copy thư mục `sandbox/crm-sandbox` ra ngoài repo AI-Developer-OS, ví dụ `D:\Freelance\Projects\crm-sandbox-eval`. Không copy `node_modules`.
+3. Trong thư mục đó chạy `git init`, `git add .`, `git commit -m "baseline"` (file `.gitignore` đã loại `node_modules`, `.next` và `src/generated`).
 
 **Quan trọng:** không copy thư mục `tasks/` vào sandbox. Nó chứa đáp án. Claude Code chỉ được thấy sandbox và đề bài.
 
@@ -57,5 +57,5 @@ Chỉ báo này mang tính tham khảo: số lần chạy ít, chấm tay, model
 
 ## Giới hạn hiện tại
 
-- Sandbox dùng H2 trong bộ nhớ và `ddl-auto=create-drop` cho gọn, chưa có migration và bảo mật như dự án thật.
+- Sandbox dùng SQLite (qua `@prisma/adapter-libsql`) để chạy test không cần cài database. Dự án thật dùng PostgreSQL nên một số hành vi (kiểu dữ liệu, tìm kiếm không phân biệt hoa thường) khác nhau. Sandbox chưa có xác thực.
 - 4 task mới phủ 4 trong 9 skill. Các skill còn lại (`solution-architecture`, `backend-development`, `frontend-development`, `git-commit-and-pr`, `project-context-mini-crm`) chưa có task mẫu.

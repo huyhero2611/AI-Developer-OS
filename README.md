@@ -43,7 +43,7 @@ Giao từng tính năng một, không giao cả sản phẩm trong một prompt.
 | requirement-analysis | Phân tích yêu cầu |
 | solution-architecture | Thiết kế giải pháp |
 | frontend-development | React / Next.js |
-| backend-development | Java / Spring Boot |
+| backend-development | Next.js server, Prisma, Zod |
 | testing-engineering | Kiểm thử |
 | code-review | Review code |
 

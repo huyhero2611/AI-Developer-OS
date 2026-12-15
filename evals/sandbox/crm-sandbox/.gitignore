@@ -1,4 +1,8 @@
-target/
-.idea/
-*.iml
-.vscode/
+node_modules/
+.next/
+src/generated/
+*.db
+*.db-journal
+.env
+*.tsbuildinfo
+next-env.d.ts

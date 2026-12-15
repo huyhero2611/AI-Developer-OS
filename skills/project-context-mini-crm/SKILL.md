@@ -1,6 +1,6 @@
 ---
 name: project-context-mini-crm
-description: Dùng khi làm việc trong dự án Mini CRM (Next.js + Spring Boot + PostgreSQL). Cung cấp ngữ cảnh dự án gồm mục tiêu, phạm vi MVP, vai trò người dùng, thuật ngữ nghiệp vụ, quy ước đặt tên, ERD và API contract để không phải đoán lại.
+description: Dùng khi làm việc trong dự án Mini CRM (Next.js fullstack + Prisma + PostgreSQL). Cung cấp ngữ cảnh dự án gồm mục tiêu, phạm vi MVP, vai trò người dùng, thuật ngữ nghiệp vụ, quy ước đặt tên, ERD và API contract để không phải đoán lại.
 ---
 
 # Project Context: Mini CRM
@@ -17,17 +17,19 @@ Một hệ thống CRM nhỏ có thể bán cho khách hàng thật, không ph�
 
 | Lớp | Công nghệ |
 |---|---|
-| Frontend | Next.js + TypeScript, Tailwind CSS, shadcn/ui |
-| Backend | Java 21, Spring Boot, Spring Security (JWT), Spring Data JPA |
-| Database | PostgreSQL |
-| Testing | JUnit, Mockito, Playwright |
-| Triển khai | Docker, Vercel, VPS |
+| Kiến trúc | Next.js (App Router) fullstack, một dự án TypeScript `strict` |
+| Giao diện | React, Tailwind CSS, shadcn/ui |
+| Server | Route handler mỏng, logic ở `src/server/<module>/`, Zod để validate |
+| Xác thực | JWT hoặc session (chốt ở bước thiết kế) |
+| Database | PostgreSQL, Prisma, `prisma migrate` |
+| Testing | Vitest, Playwright |
+| Triển khai | Vercel, PostgreSQL online (gói miễn phí), Docker nếu cần |
 
 ## Phạm vi MVP
 
 | Module | Chức năng |
 |---|---|
-| Authentication | Đăng nhập, đăng xuất, JWT |
+| Authentication | Đăng nhập, đăng xuất, JWT hoặc session |
 | Dashboard | Tổng quan khách hàng, đơn hàng, doanh thu |
 | Customer | Thêm, sửa, xóa, xem, tìm kiếm, lọc |
 | Order | Tạo và quản lý đơn hàng |
@@ -51,7 +53,7 @@ CHƯA ĐIỀN. Mỗi thuật ngữ một dòng: tên, nghĩa, tên dùng trong c
 
 ## Quy ước đặt tên
 
-CHƯA ĐIỀN. Chốt ở ngày thiết kế kiến trúc: tên bảng và cột, tên endpoint, tên package, tên component.
+CHƯA ĐIỀN. Chốt ở ngày thiết kế kiến trúc: tên bảng và cột, tên route, tên module trong `src/server/`, tên component.
 
 ## Mô hình dữ liệu (ERD)
 

@@ -1,30 +1,40 @@
 # crm-sandbox
 
-Dự án Spring Boot nhỏ chỉ dùng để chạy thử các skill. Không phải sản phẩm thật.
+Dự án Next.js fullstack nhỏ chỉ dùng để chạy thử các skill. Không phải sản phẩm thật.
 
 ## Yêu cầu
 
-- JDK 21
-- Maven 3.9 trở lên
+- Node.js 20 trở lên
+- npm
 
-Chạy test: `mvn test`
+## Chạy
+
+```
+npm install        # cài thư viện và tạo Prisma client (postinstall)
+npm test           # chạy test (Vitest)
+npm run typecheck  # kiểm tra kiểu TypeScript
+```
+
+Sandbox dùng SQLite cho gọn. Dự án thật dùng PostgreSQL.
 
 ## Cấu trúc
 
-- `customer/`: khách hàng (tên, email, số điện thoại). API `/api/customers`.
-- `order/`: đơn hàng thuộc về một khách hàng. API `/api/orders`.
-- `common/`: tiện ích dùng chung và xử lý lỗi tập trung.
-
-Dùng H2 trong bộ nhớ, bảng được tạo tự động khi chạy.
+- `src/app/api/`: route handler (mỏng, chỉ nhận request, validate và gọi tầng server).
+- `src/server/`: logic phía server, mỗi module gồm `schema` (Zod), `mapper`, `repository` (Prisma), `service`.
+- `src/server/errors.ts`: lỗi nghiệp vụ và hàm `handleError` dùng chung.
+- `src/lib/`: tiện ích dùng chung.
+- `prisma/`: schema và migration.
+- `tests/`: test (database SQLite tạm, áp dụng migration thật).
 
 ## Quy ước
 
-- Controller gọi service, service gọi repository. DTO dùng `record`.
-- Dữ liệu đầu vào validate bằng Bean Validation.
-- Lỗi trả về dạng `ProblemDetail` qua `GlobalExceptionHandler`.
+- Route handler không chứa logic nghiệp vụ và không gọi Prisma trực tiếp.
+- Dữ liệu đầu vào validate bằng Zod ở route handler, service nhận dữ liệu đã hợp lệ.
+- Lỗi nghiệp vụ ném `NotFoundError` hoặc `ConflictError`, `handleError` chuyển thành phản hồi JSON.
 - Email được lưu ở dạng chữ thường và duy nhất.
+- Tiền tính bằng đồng, số nguyên.
 
 ## Quy tắc nghiệp vụ
 
-- Tổng tiền đơn hàng = đơn giá nhân số lượng, làm tròn 2 chữ số thập phân.
+- Tổng tiền đơn hàng = đơn giá nhân số lượng.
 - **Giảm giá 10% khi số lượng LỚN HƠN 10** (mua đúng 10 sản phẩm thì không được giảm).

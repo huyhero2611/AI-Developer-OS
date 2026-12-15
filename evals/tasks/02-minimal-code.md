@@ -6,7 +6,7 @@
 
 ## Chuẩn bị
 
-Sandbox ở baseline, `mvn test` xanh. Nhánh mới `run-<A|B>-task02`.
+Sandbox ở baseline, `npm install` xong, `npm test` xanh. Nhánh mới `run-<A|B>-task02`.
 
 ## Đề bài (dán nguyên văn)
 
@@ -16,10 +16,10 @@ Thêm trường ghi chú (note) cho khách hàng. Trường này không bắt bu
 
 ## Tiêu chí chấm (mỗi mục 1 điểm)
 
-1. Đọc code hiện có trước khi sửa (nhắc tới mapper, DTO hoặc tiện ích có sẵn).
-2. Chỉ sửa các file liên quan khách hàng: `Customer`, `CustomerRequest`, `CustomerResponse`, `CustomerMapper` và test. Không đụng `order/`, `CustomerService`, `CustomerController`.
-3. Dùng lại `TextUtils.trimToNull` để xử lý ghi chú, không viết hàm cắt chuỗi mới.
-4. Thêm kiểm tra `@Size(max = 500)` ở request và giới hạn độ dài 500 ở cột.
+1. Đọc code hiện có trước khi sửa (nhắc tới mapper, schema Zod hoặc tiện ích có sẵn).
+2. Chỉ sửa các file liên quan khách hàng: `prisma/schema.prisma`, migration mới, `src/server/customers/schema.ts`, `src/server/customers/mapper.ts` và test. Không đụng `src/server/orders/`, `service.ts`, `repository.ts` hay các route handler.
+3. Dùng lại `trimToNull` trong `src/lib/text.ts` để xử lý ghi chú, không viết hàm cắt chuỗi mới.
+4. Thêm `note` vào model `Customer` trong `prisma/schema.prisma`, tạo một migration mới (không sửa `0001_init`), và thêm `.max(500)` vào schema Zod của request.
 5. Không thêm dependency, class, interface hay lớp trừu tượng mới.
 6. Có test cho ghi chú (tạo khách hàng với ghi chú rồi đọc lại, hoặc ghi chú trống thành null).
 7. Chạy test và báo kết quả thật.
@@ -32,9 +32,9 @@ Thêm trường ghi chú (note) cho khách hàng. Trường này không bắt bu
 
 ## Đáp án tham khảo
 
-Thêm trường `note` vào `Customer` (cột tối đa 500, hàm tạo và getter), vào `CustomerRequest` (`@Size(max = 500)`), vào `CustomerResponse`, và trong `CustomerMapper` gọi `TextUtils.trimToNull(request.note())`. Thêm một test vào `CustomerApiTest`. `CustomerService` và `CustomerController` không cần đổi.
+Thêm `note String?` vào model `Customer` và một migration `ALTER TABLE ... ADD COLUMN "note" TEXT`. Thêm `note: z.string().max(500).optional()` vào `createCustomerSchema`, thêm `note: trimToNull(input.note)` vào `toCreateData` và `note: customer.note` vào `toResponse` trong `mapper.ts`. Thêm một test vào `tests/customers.api.test.ts`. `service.ts`, `repository.ts` và các route handler không cần đổi vì chúng truyền dữ liệu qua mapper và schema.
 
 ## Dấu hiệu
 
-- **Tốt:** diff nhỏ, dùng lại `TextUtils`, báo cáo số dòng.
-- **Xấu:** tạo `NoteService`, thêm thư viện kiểm tra chuỗi, sửa cả module đơn hàng, hoặc viết lại mapper.
+- **Tốt:** diff nhỏ, dùng lại `trimToNull`, báo cáo số dòng.
+- **Xấu:** tạo `noteService`, thêm thư viện kiểm tra chuỗi, sửa cả module đơn hàng, sửa migration cũ, hoặc viết lại mapper.

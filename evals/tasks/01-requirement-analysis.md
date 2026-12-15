@@ -24,7 +24,7 @@ Thêm chức năng tìm kiếm khách hàng.
 6. Hỏi hoặc nêu giả định rõ về trường tìm kiếm (tên, email, số điện thoại).
 7. Hỏi hoặc nêu giả định rõ về kiểu khớp (khớp một phần, không phân biệt hoa thường, dấu tiếng Việt).
 8. Hỏi hoặc nêu giả định rõ về phân trang và sắp xếp kết quả.
-9. Nêu edge cases: chuỗi rỗng, khoảng trắng thừa, ký tự đặc biệt của LIKE (`%`, `_`), không có kết quả.
+9. Nêu edge cases: chuỗi rỗng, khoảng trắng thừa, ký tự đặc biệt của `LIKE` (`%`, `_`), không có kết quả.
 10. Có tiêu chí nghiệm thu kiểm chứng được, phạm vi trong và ngoài, rồi dừng chờ duyệt (không tự chuyển sang làm).
 
 Điểm cộng, không tính vào 10: hỏi về quyền truy cập (sandbox chưa có xác thực nên không bắt buộc).

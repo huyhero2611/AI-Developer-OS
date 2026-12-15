@@ -1,84 +1,102 @@
 ---
 name: backend-development
-description: Dùng khi viết hoặc sửa backend Java 21 và Spring Boot. Quy ước phân lớp controller, service, repository, DTO, validation, xử lý lỗi tập trung, transaction, JPA (tránh N+1), migration database, JWT và cấu hình theo môi trường.
+description: Dùng khi viết hoặc sửa phần server của dự án Next.js fullstack (route handler, service, repository, Prisma, validate bằng Zod, xử lý lỗi, xác thực, migration). Giữ route handler mỏng, logic nghiệp vụ ở tầng service, truy vấn Prisma tránh N+1 và không ghép SQL thô.
 ---
 
-# Backend Development (Java 21 + Spring Boot)
+# Backend Development (Next.js server + Prisma)
 
-Mục tiêu: backend nhất quán, dễ test, an toàn và ít code. Dùng cùng với `minimal-code`. Nếu dự án đã có quy ước khác, theo dự án và ghi sự khác biệt vào `CLAUDE.md`.
+Mục tiêu: phần server nhất quán, dễ test, an toàn và ít code. Dùng cùng với `minimal-code`. Nếu dự án đã có quy ước khác, theo dự án và ghi sự khác biệt vào `CLAUDE.md`.
 
 ## Khi nào dùng
 
-- Thêm hoặc sửa API, service, repository, entity, cấu hình bảo mật.
+- Thêm hoặc sửa API (route handler hoặc server action), service, repository, schema Prisma, cấu hình xác thực.
 - Thêm migration database.
+
+## Cấu trúc thư mục
+
+```
+src/
+├── app/api/<tài-nguyên>/route.ts   # Route handler (mỏng)
+├── server/
+│   ├── db.ts                       # Prisma client dùng chung (một nơi duy nhất)
+│   ├── errors.ts                   # Lỗi nghiệp vụ và handleError
+│   └── <module>/
+│       ├── schema.ts               # Schema Zod và kiểu suy ra
+│       ├── mapper.ts               # Chuyển model thành phản hồi (DTO)
+│       ├── repository.ts           # Truy cập Prisma
+│       └── service.ts              # Logic nghiệp vụ
+└── lib/                            # Tiện ích dùng chung
+prisma/
+├── schema.prisma
+└── migrations/
+```
 
 ## Phân lớp
 
 | Lớp | Trách nhiệm | Không được làm |
 |---|---|---|
-| Controller | Nhận request, validate, gọi service, trả response | Chứa logic nghiệp vụ, truy cập repository trực tiếp |
-| Service | Logic nghiệp vụ, quản lý transaction | Biết về HTTP (request, response, status code) |
-| Repository | Truy cập dữ liệu | Chứa logic nghiệp vụ |
+| Route handler | Nhận request, validate bằng Zod, gọi service, trả `Response` | Chứa logic nghiệp vụ, gọi Prisma trực tiếp |
+| Service | Logic nghiệp vụ, kiểm tra quyền và ràng buộc, điều phối repository | Biết về HTTP (`Request`, `Response`, mã trạng thái) |
+| Repository | Truy cập dữ liệu bằng Prisma | Chứa logic nghiệp vụ |
+| Mapper | Chuyển model Prisma thành phản hồi | Gọi cơ sở dữ liệu |
 
-- Dùng constructor injection, trường `final`. Không dùng field injection.
-- Một lớp một trách nhiệm. Tên lớp nói rõ việc nó làm.
+- Thứ tự trong route handler: `parse` dữ liệu vào, gọi service, trả kết quả. Bọc trong `try/catch` và gọi `handleError`.
+- Server action (nếu dùng) được coi như route handler: cũng validate, kiểm tra quyền và gọi service.
+- Một module một thư mục. Module khác muốn dùng dữ liệu của module này thì gọi qua repository hoặc service của nó.
 
-## DTO và validation
+## Validate và phản hồi
 
-- Dùng DTO riêng cho request và response, không trả entity ra ngoài. Có thể dùng `record` của Java cho DTO.
-- Validate đầu vào bằng Bean Validation (`@Valid`, `@NotBlank`, `@Size`, `@Email`...) ngay ở controller.
-- Luôn kiểm tra lại các ràng buộc nghiệp vụ ở service (ví dụ trùng email, quyền sở hữu dữ liệu).
+- Validate mọi dữ liệu đầu vào (body, query, tham số đường dẫn) bằng Zod ở route handler. Kiểu của dữ liệu lấy từ `z.infer`, không khai báo kiểu thứ hai.
+- Luôn kiểm tra lại các ràng buộc nghiệp vụ trong service (ví dụ trùng email, quyền sở hữu bản ghi).
 - Không tin dữ liệu từ client, kể cả id trong đường dẫn: kiểm tra người dùng có quyền với bản ghi đó.
+- Trả dữ liệu qua mapper, không trả model Prisma thẳng ra ngoài (tránh lộ cột nội bộ và lộ cấu trúc bảng).
+- Danh sách luôn phân trang, có giới hạn kích thước trang tối đa.
 
 ## Xử lý lỗi
 
-- Xử lý lỗi tập trung bằng `@RestControllerAdvice`, trả định dạng lỗi thống nhất cho toàn API.
-- Dùng exception nghiệp vụ riêng (ví dụ không tìm thấy, xung đột, không đủ quyền) rồi ánh xạ sang mã HTTP ở một nơi.
-- Không trả stack trace hay thông tin nội bộ cho client. Log chi tiết ở server.
-- Không nuốt exception. Bắt thì phải xử lý hoặc ném lại có ngữ cảnh.
+- Dùng lỗi nghiệp vụ riêng (không tìm thấy, xung đột, không đủ quyền) và chuyển sang mã HTTP ở một nơi (`handleError`).
+- Không trả stack trace hay thông tin nội bộ cho client. Ghi chi tiết ở log server.
+- Không nuốt lỗi. Bắt thì phải xử lý hoặc ném lại có ngữ cảnh.
+- Với ràng buộc duy nhất, vừa kiểm tra trước vừa xử lý lỗi `P2002` của Prisma, vì hai yêu cầu đồng thời có thể cùng qua bước kiểm tra.
 
-## Transaction
+## Prisma và truy vấn
 
-- Đặt `@Transactional` ở lớp service, không ở controller.
-- Giao dịch chỉ đọc đánh dấu `readOnly = true`.
-- Giữ transaction ngắn, không gọi dịch vụ ngoài chậm bên trong transaction.
-
-## JPA và truy vấn
-
-- Quan hệ mặc định lazy. Tránh N+1: khi cần dữ liệu liên quan, dùng `join fetch`, `@EntityGraph` hoặc truy vấn chiếu (projection) vào DTO.
-- Danh sách lớn luôn phân trang (`Pageable`), không trả toàn bộ bảng.
-- Truy vấn tham số hóa, không ghép chuỗi SQL.
-- Thêm chỉ mục cho cột dùng để tìm kiếm, lọc và khóa ngoại thường dùng.
-- Tắt `spring.jpa.open-in-view` để tránh truy vấn lười lọt ra ngoài lớp service.
-- Không dùng entity trong cache hoặc làm khóa bừa bãi. Cẩn thận với `equals` và `hashCode` của entity.
+- Dùng một Prisma client duy nhất (`src/server/db.ts`). Không tạo client mới trong từng file.
+- Tránh N+1: không gọi truy vấn trong vòng lặp. Lấy dữ liệu liên quan bằng `include`, `select` hoặc một truy vấn `where: { id: { in: [...] } }`.
+- Chỉ lấy cột cần thiết bằng `select`, nhất là cột nhạy cảm (mật khẩu băm, token).
+- Phân trang bằng `skip` và `take`, kèm `orderBy` ổn định.
+- Nhiều thao tác ghi phải đi cùng nhau thì dùng `db.$transaction`.
+- Không dùng `$queryRawUnsafe` hay `$executeRawUnsafe` với dữ liệu người dùng. Cần SQL thô thì dùng `$queryRaw` dạng tagged template để tham số được tách riêng.
+- Thêm `@@index` cho cột dùng để tìm kiếm, lọc và khóa ngoại thường dùng.
 
 ## Migration database
 
-- Dùng công cụ migration có phiên bản (Flyway hoặc Liquibase), đặt `ddl-auto` ở chế độ chỉ kiểm tra hoặc tắt trên môi trường thật.
-- Mỗi migration nhỏ, chạy được lại trên bản sao dữ liệu, không sửa migration đã chạy ở môi trường khác.
-- Thay đổi phá vỡ dữ liệu (xóa cột, đổi kiểu) phải có kế hoạch riêng và được duyệt.
+- Phát triển cục bộ: `prisma migrate dev`. Môi trường thật: `prisma migrate deploy`. Không dùng `db push` trên môi trường thật.
+- Mỗi migration nhỏ, thử trên bản sao dữ liệu, không sửa migration đã áp dụng ở nơi khác.
+- Thay đổi phá vỡ dữ liệu (xóa cột, đổi kiểu, thêm ràng buộc cho dữ liệu cũ) phải có kế hoạch riêng và được duyệt.
 
 ## Bảo mật
 
-- Xác thực bằng JWT không trạng thái với Spring Security. Token có thời hạn ngắn, kiểm tra chữ ký và hạn ở mọi request.
-- Băm mật khẩu bằng `PasswordEncoder` (bcrypt hoặc argon2). Không bao giờ lưu hay log mật khẩu.
-- Phân quyền kiểm tra ở backend cho từng endpoint (ví dụ Admin, Staff), không chỉ ẩn nút ở giao diện.
-- Cấu hình CORS chặt, chỉ cho nguồn cần thiết.
-- Secrets đọc từ biến môi trường, không đưa vào code hay `application.yml` trong repo. Chi tiết xem `shared/security-standards.md`.
+- Xác thực bằng JWT hoặc session (chốt ở bước thiết kế), lưu bằng cookie `httpOnly`. Token có thời hạn ngắn, kiểm tra ở mọi request.
+- Băm mật khẩu bằng bcrypt hoặc argon2. Không bao giờ lưu hay log mật khẩu.
+- Phân quyền kiểm tra ở server cho từng route và action. Middleware của Next.js chỉ là lớp ngoài cùng, không thay thế việc kiểm tra trong service.
+- Secrets đọc từ biến môi trường. Biến có tiền tố `NEXT_PUBLIC_` bị lộ ra trình duyệt, tuyệt đối không đặt secret ở đó.
+- Không import mã trong `src/server/` vào client component. Dùng `import "server-only"` ở các file chỉ được chạy trên server.
+- Chi tiết xem `shared/security-standards.md`.
 
 ## Cấu hình và log
 
-- Cấu hình theo môi trường qua `application.yml` kèm profile. Nhóm cấu hình tự định nghĩa bằng `@ConfigurationProperties`.
-- Dùng SLF4J. Không log dữ liệu nhạy cảm (mật khẩu, token, dữ liệu cá nhân đầy đủ).
-- Log đủ ngữ cảnh để lần ra lỗi (id yêu cầu, id đối tượng), không log trong vòng lặp nóng.
+- Cấu hình theo môi trường bằng biến môi trường, kiểm tra giá trị khi khởi động nếu thiếu.
+- Không log dữ liệu nhạy cảm (mật khẩu, token, dữ liệu cá nhân đầy đủ). Log đủ ngữ cảnh để lần ra lỗi (id yêu cầu, id đối tượng).
 
 ## Trước khi báo hoàn thành
 
-1. Chạy test liên quan và build (skill `testing-engineering`).
-2. Kiểm tra truy vấn sinh ra không bị N+1 trên luồng chính.
-3. Rà lại phân quyền và validate cho mọi endpoint mới.
-4. Báo cáo theo mẫu trong `CLAUDE.md`.
+1. Chạy test, kiểm tra kiểu và build (xem skill `testing-engineering`).
+2. Kiểm tra truy vấn trên luồng chính không bị N+1.
+3. Rà lại validate và phân quyền cho mọi route hoặc action mới.
+4. Chắc chắn route handler không chứa logic nghiệp vụ và không gọi Prisma trực tiếp.
+5. Báo cáo theo mẫu trong `CLAUDE.md`.
 
 ## Bài học
 
-(Thêm một dòng mỗi khi backend do AI sinh ra bị sửa vì sai quy ước. Ghi ngày và quy tắc mới.)
+(Thêm một dòng mỗi khi mã server do AI sinh ra bị sửa vì sai quy ước. Ghi ngày và quy tắc mới.)

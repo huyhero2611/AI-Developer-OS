@@ -1,6 +1,6 @@
 ---
 name: testing-engineering
-description: Dùng khi viết test, sửa lỗi hoặc debug. Làm theo TDD (viết test lỗi trước), debug có hệ thống từ tái hiện đến nguyên nhân gốc, chọn đúng tầng test với JUnit, Mockito, Spring Boot test, Testcontainers và Playwright, và không bao giờ tắt test lỗi để cho qua.
+description: Dùng khi viết test, sửa lỗi hoặc debug. Làm theo TDD (viết test lỗi trước), debug có hệ thống từ tái hiện đến nguyên nhân gốc, chọn đúng tầng test với Vitest, test route handler trên database test thật và Playwright, và không bao giờ tắt test lỗi để cho qua.
 ---
 
 # Testing Engineering
@@ -26,13 +26,14 @@ Với lỗi: luôn có một test lỗi tái hiện lỗi trước khi sửa. Te
 
 | Tầng | Công cụ | Dùng cho |
 |---|---|---|
-| Unit | JUnit 5, Mockito | Logic nghiệp vụ trong service, hàm tiện ích |
-| Lát cắt Spring | `@WebMvcTest`, `@DataJpaTest` | Controller và validation, repository và truy vấn |
-| Integration | `@SpringBootTest`, Testcontainers (PostgreSQL) | Luồng nhiều lớp với database thật |
+| Unit | Vitest | Logic nghiệp vụ thuần trong service, hàm tiện ích, schema Zod |
+| API / Integration | Vitest, gọi thẳng hàm `GET`, `POST`... của route handler, database test thật | Validate, phản hồi, mã lỗi, repository và truy vấn Prisma |
+| Component | Vitest, Testing Library | Component có logic hiển thị (trạng thái loading, lỗi, rỗng) |
 | End-to-end | Playwright | Vài luồng quan trọng của người dùng |
 
 - Nhiều test nhỏ và nhanh ở dưới, ít test lớn ở trên.
-- Test repository và truy vấn trên PostgreSQL thật (Testcontainers) thay vì database giả khi hành vi phụ thuộc vào SQL.
+- Test repository và truy vấn trên database thật (PostgreSQL trong dự án, hoặc SQLite tạm trong sandbox) thay vì mock Prisma. Mock Prisma chỉ chứng minh code gọi đúng hàm, không chứng minh truy vấn đúng.
+- Mỗi file test dùng database tạm riêng và áp dụng migration, để test độc lập và chạy song song được.
 - Chỉ mock ranh giới ngoài (dịch vụ bên ngoài, thời gian). Không mock chính lớp đang test.
 
 ## Viết test tốt
@@ -42,7 +43,7 @@ Với lỗi: luôn có một test lỗi tái hiện lỗi trước khi sửa. Te
 - Kiểm tra kết quả quan sát được, không kiểm tra chi tiết cài đặt bên trong.
 - Phủ đủ: trường hợp bình thường, dữ liệu không hợp lệ, điều kiện biên, lỗi xác thực và phân quyền, không tìm thấy, trùng dữ liệu.
 - Test độc lập, chạy theo thứ tự nào cũng được, không phụ thuộc giờ hệ thống hay dữ liệu còn sót.
-- Không dùng `Thread.sleep` để chờ. Dùng cơ chế chờ có điều kiện.
+- Không dùng `setTimeout` hay `waitForTimeout` cố định để chờ. Dùng cơ chế chờ có điều kiện (`waitFor`, `expect.poll`, auto-wait của Playwright).
 - Độ phủ là chỉ báo phụ. Đừng viết test chỉ để tăng con số.
 
 ## Debug có hệ thống
@@ -55,14 +56,14 @@ Với lỗi: luôn có một test lỗi tái hiện lỗi trước khi sửa. Te
 
 ## Quy tắc cứng
 
-- Không tắt, bỏ qua (`@Disabled`) hay xóa test lỗi để cho qua. Nếu test sai, sửa test và nói rõ lý do.
+- Không tắt, bỏ qua (`it.skip`, `describe.skip`, `test.todo` thay cho test thật) hay xóa test lỗi để cho qua. Nếu test sai, sửa test và nói rõ lý do.
 - Không sửa kết quả mong đợi của test chỉ để khớp với code mới mà chưa xác nhận hành vi mới là đúng.
 - Test chập chờn (flaky) phải tìm nguyên nhân, không chạy lại cho đến khi xanh.
 - Chỉ nói "đã kiểm tra" khi đã thực sự chạy lệnh và đọc kết quả.
 
 ## Báo cáo sau khi chạy
 
-1. Lệnh đã chạy.
+1. Lệnh đã chạy (thường `npm test` và `npm run typecheck`, thêm `npm run build` khi sửa route, schema hoặc cấu hình).
 2. Số test chạy, qua, lỗi, bỏ qua.
 3. Phần chưa được kiểm thử và lý do.
 

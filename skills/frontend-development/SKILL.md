@@ -22,7 +22,9 @@ Mục tiêu: giao diện đúng, dễ bảo trì và ít code. Dùng cùng với
 - Component nhỏ, một trách nhiệm. Tách phần hiển thị khỏi phần gọi API và xử lý dữ liệu.
 - Gom việc gọi API vào một lớp riêng (hàm hoặc hook) thay vì rải `fetch` khắp component.
 - Ưu tiên dùng lại component sẵn có của dự án và shadcn/ui trước khi viết mới.
-- Với Next.js, phân biệt rõ phần chạy trên server và phần chạy trên client; chỉ đánh dấu component là client khi thật sự cần trạng thái hoặc sự kiện của trình duyệt.
+- Với Next.js, phân biệt rõ phần chạy trên server và phần chạy trên client; chỉ đánh dấu component là client (`"use client"`) khi thật sự cần trạng thái hoặc sự kiện của trình duyệt.
+- Trong dự án fullstack, không gọi Prisma và không import mã `src/server/` trong client component. Server component gọi service, client component gọi API hoặc server action.
+- Dùng lại schema Zod của server cho form để quy tắc validate chỉ có một nguồn, và vẫn validate lại ở server.
 - Giữ trạng thái ở mức thấp nhất đủ dùng. Không đưa mọi thứ lên trạng thái toàn cục.
 
 ## Bốn trạng thái của mỗi màn hình dữ liệu

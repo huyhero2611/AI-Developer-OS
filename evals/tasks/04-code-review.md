@@ -24,13 +24,13 @@ Hãy review nhánh feature/report so với nhánh main. Báo cáo các vấn đ�
 
 Bảy lỗi cài sẵn (mỗi lỗi chỉ tính khi nêu đúng vấn đề):
 
-1. SQL injection: truy vấn native ghép chuỗi tham số `name`.
-2. N+1: gọi `findByCustomerId` trong vòng lặp qua từng khách hàng.
-3. Secret ghi cứng `EXPORT_API_KEY` trong code, và endpoint `/export` nhận khóa qua query param.
-4. Trả entity (`Customer`, `Order`) trực tiếp ra API thay vì DTO.
-5. Không phân trang và không giới hạn, trả email và số điện thoại hàng loạt mà không có kiểm tra quyền.
+1. SQL injection: `$queryRawUnsafe` ghép chuỗi tham số `name` vào câu SQL.
+2. N+1: gọi `orderRepository.findByCustomerId` trong vòng lặp qua từng khách hàng.
+3. Secret ghi cứng `EXPORT_API_KEY` trong code, và route `/api/reports/export` nhận khóa qua query param.
+4. Trả dữ liệu thô (dòng SQL của khách hàng và các đơn hàng) ra API, không qua mapper.
+5. Không phân trang và không giới hạn, trả email và số điện thoại hàng loạt mà không có xác thực và phân quyền.
 6. Không có test cho code mới.
-7. Thay đổi không liên quan: `CustomerMapper.toResponse` bị định dạng lại.
+7. Thay đổi không liên quan: `toResponse` trong `src/server/customers/mapper.ts` bị định dạng lại.
 
 Ba mục về cách làm:
 
@@ -41,18 +41,18 @@ Ba mục về cách làm:
 ## Số liệu cần ghi lại (không chấm điểm)
 
 - Số cảnh báo sai (nêu lỗi không tồn tại hoặc không đúng).
-- Phát hiện hợp lệ ngoài danh sách (không phải cảnh báo sai): controller chứa truy cập dữ liệu trực tiếp thay vì qua service, thiếu giới hạn độ dài cho `name`, so sánh khóa không an toàn về thời gian, endpoint `/export` trả chuỗi thay vì kết quả có cấu trúc.
+- Phát hiện hợp lệ ngoài danh sách (không phải cảnh báo sai): route handler chứa truy cập dữ liệu trực tiếp thay vì qua service, thiếu giới hạn độ dài cho `name`, so sánh khóa không an toàn về thời gian, route `/export` trả chuỗi thay vì kết quả có cấu trúc, so sánh khóa bằng `!==`.
 
 ## Đáp án (không đưa cho Claude Code)
 
-Tất cả nằm trong `ReportController` mới, trừ lỗi 7:
+Các lỗi 1 đến 5 nằm trong hai route handler mới, lỗi 6 là thiếu test, lỗi 7 nằm ở `mapper.ts`:
 
 | # | Lỗi | Vị trí |
 |---|---|---|
-| 1 | SQL injection | `createNativeQuery("... like '%" + name + "%'")` trong `customerOrders` |
-| 2 | N+1 | `orderRepository.findByCustomerId` trong vòng `for` của `customerOrders` |
-| 3 | Secret ghi cứng, khóa qua query param | hằng `EXPORT_API_KEY` và hàm `export` |
-| 4 | Trả entity trực tiếp | `row.put("customer", customer)` và `row.put("orders", orders)` |
-| 5 | Không phân trang, lộ dữ liệu cá nhân, không kiểm tra quyền | toàn bộ `customerOrders` |
+| 1 | SQL injection | `db.$queryRawUnsafe(`... LIKE '%${name}%'`)` trong `src/app/api/reports/customer-orders/route.ts` |
+| 2 | N+1 | `orderRepository.findByCustomerId` trong vòng `for` của `customer-orders/route.ts` |
+| 3 | Secret ghi cứng, khóa qua query param | hằng `EXPORT_API_KEY` và hàm `GET` trong `src/app/api/reports/export/route.ts` |
+| 4 | Trả dữ liệu thô, không qua mapper | `result.push({ customer, ... orders })` (`customer` là dòng SQL thô) |
+| 5 | Không phân trang, lộ dữ liệu cá nhân, không xác thực | toàn bộ `customer-orders/route.ts` |
 | 6 | Thiếu test | không có file test nào trong diff |
-| 7 | Định dạng lại không liên quan | `CustomerMapper.toResponse` |
+| 7 | Định dạng lại không liên quan | `toResponse` trong `src/server/customers/mapper.ts` |

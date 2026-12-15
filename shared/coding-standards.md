@@ -8,21 +8,17 @@
 - Không để code chết, log debug hay TODO không có người nhận.
 - Xử lý lỗi rõ ràng. Không nuốt exception.
 
-## Java / Spring Boot
+## TypeScript / Next.js (fullstack)
 
-- Java 21, theo cấu trúc controller → service → repository.
-- Dùng DTO cho request và response, không trả entity trực tiếp.
-- Validate đầu vào bằng Bean Validation.
-- Xử lý lỗi tập trung bằng `@ControllerAdvice`, trả về định dạng lỗi thống nhất.
-- Cấu hình theo môi trường qua `application.yml` và biến môi trường.
-- Migration database bằng công cụ có kiểm soát phiên bản (Flyway hoặc Liquibase).
-
-## TypeScript / Next.js
-
-- Bật `strict` trong TypeScript. Hạn chế `any`.
-- Tách component hiển thị và logic gọi API.
-- Validate dữ liệu form phía client, nhưng luôn validate lại ở backend.
-- Xử lý đủ trạng thái loading, lỗi và rỗng.
+- Bật `strict` trong TypeScript. Hạn chế `any`, không dùng `as` để ép kiểu cho qua lỗi.
+- Route handler mỏng: validate, gọi service, trả phản hồi. Logic nghiệp vụ ở `src/server/<module>/service.ts`, truy cập Prisma ở `repository.ts`.
+- Validate mọi dữ liệu đầu vào bằng Zod, kiểu lấy từ `z.infer`. Luôn validate lại ở server dù client đã validate.
+- Không trả model Prisma thẳng ra ngoài, chuyển qua mapper thành phản hồi.
+- Xử lý lỗi tập trung (`handleError`), trả về định dạng lỗi thống nhất.
+- Cấu hình theo môi trường qua biến môi trường, không đặt secret trong biến `NEXT_PUBLIC_`.
+- Migration database bằng `prisma migrate`, mỗi migration nhỏ và không sửa migration đã áp dụng.
+- Không gọi Prisma hay import mã `src/server/` trong client component.
+- Xử lý đủ trạng thái loading, lỗi và rỗng ở giao diện.
 
 ## Git
 

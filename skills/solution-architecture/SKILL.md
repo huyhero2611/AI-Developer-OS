@@ -23,8 +23,9 @@ Không cần dùng cho thay đổi nhỏ nằm gọn trong một file và không
 4. **Chọn phương án đơn giản nhất** đáp ứng được tiêu chí nghiệm thu. Không thiết kế cho nhu cầu chưa có (ví dụ tách microservice, thêm message queue, cache khi chưa có số liệu cần).
 5. **Thiết kế chi tiết** gồm:
    - Thành phần và trách nhiệm của từng thành phần.
-   - Mô hình dữ liệu (ERD): bảng, khóa, quan hệ, ràng buộc, chỉ mục cần thiết.
-   - API contract: endpoint, phương thức, dữ liệu vào và ra, mã lỗi, yêu cầu xác thực và phân quyền.
+   - Mô hình dữ liệu (ERD): bảng, khóa, quan hệ, ràng buộc, chỉ mục cần thiết. Với Next.js + Prisma, ghi luôn dưới dạng model trong `prisma/schema.prisma`.
+   - API contract: endpoint (route handler hay server action), phương thức, dữ liệu vào và ra (schema Zod), mã lỗi, yêu cầu xác thực và phân quyền.
+   - Vị trí mã: module nào trong `src/server/`, route nào trong `src/app/api/`, trang hoặc component nào. Giữ quy tắc phân lớp của `backend-development`.
    - Luồng xử lý chính và luồng lỗi.
    - Các yêu cầu phi chức năng liên quan: bảo mật, hiệu năng, ghi log.
 6. **Đánh giá tác động.** Module, file, bảng hoặc API hiện có sẽ bị ảnh hưởng. Có cần migration database không. Có làm hỏng tương thích ngược không.
