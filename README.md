@@ -42,6 +42,7 @@ Giao từng tính năng một, không giao cả sản phẩm trong một prompt.
 
 - **Codex:** mở repo và gọi skill theo tên, ví dụ `$freelance-requirement-analysis`. Với dự án khác, sao chép thư mục skill cần dùng vào `.agents/skills/` của dự án đó. Các skill không cần bộ Claude để chạy. Đặt chỉ dẫn riêng của dự án trong `AGENTS.md` của dự án đó.
 - **Claude Code:** tiếp tục dùng bộ [`skills/`](./skills/) và mẫu [`CLAUDE.md`](./claude/CLAUDE.md). Khi đưa sang dự án khác, đặt các thư mục skill trong `.claude/skills/`.
+
 | Codex (`.agents/skills/`) | Claude Code (`skills/`) | Dùng khi |
 |---|---|---|
 | `freelance-requirement-analysis` | `requirement-analysis` | Chốt phạm vi và nghiệm thu |
@@ -55,6 +56,14 @@ Giao từng tính năng một, không giao cả sản phẩm trong một prompt.
 | `freelance-git-commit-and-pr` | `git-commit-and-pr` | Commit và PR khi được yêu cầu |
 
 Tiền tố `freelance-` phân biệt bộ Codex của repo với skill trùng mục đích có sẵn trong trình chạy. Xem [cách chạy eval A/B](./evals/README.md#chạy-với-codex) trước khi kết luận skill giúp cải thiện kết quả.
+
+### Bộ UI/UX dùng chung cho Codex
+
+- [`freelance-ux-audit`](./.agents/skills/freelance-ux-audit/SKILL.md): đánh giá luồng, bố cục và ưu tiên vấn đề.
+- [`freelance-ui-components`](./.agents/skills/freelance-ui-components/SKILL.md): xây component, token, theme và màu nhấn.
+- [`freelance-ui-qa`](./.agents/skills/freelance-ui-qa/SKILL.md): kiểm tra responsive, theme, bàn phím và luồng nghiệp vụ.
+
+Bộ này không phụ thuộc Mini CRM hay một thư viện UI cụ thể; khi đưa sang dự án khác, giữ quy ước riêng của dự án đó.
 
 ## Lưu ý
 
