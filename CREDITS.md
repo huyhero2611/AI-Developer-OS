@@ -25,6 +25,7 @@ Dự án chuyển từ Java và Spring Boot sang Next.js fullstack với Prisma,
 | Skill | Lấy ý từ | Mức độ lấy | Ghi chú |
 |---|---|---|---|
 | requirement-analysis | anthropics/skills | Chỉ định dạng | Nội dung quy trình và mẫu đầu ra viết mới |
+| freelance-requirements-discovery-to-spec | Skill cục bộ `requirements-discovery-to-spec` (ngoài repo) | Chỉ ý tưởng | Chuyển quy trình discovery và rà độ sẵn sàng sang tiếng Việt; bổ sung mẫu BRD/SRS và cách nối yêu cầu với task, kiểm chứng. Không sao chép nguyên văn |
 | minimal-code | pstack | Chỉ ý tưởng | Ý tưởng "ít code hơn" và đo phạm vi ảnh hưởng (blast radius). Chỉ biết tên và mô tả ngắn qua bài viết của bên thứ ba, chưa đọc nội dung gốc. Toàn bộ nội dung viết mới |
 | solution-architecture | Không có | Không | Quy trình, mẫu đầu ra và mẫu ADR viết mới |
 | backend-development | vercel-labs/agent-skills (server-auth-actions, server-no-shared-module-state, async-api-routes, server-parallel-nested-fetching, server-after-nonblocking, server-cache-react, server-hoist-static-io, server-cache-lru) | Chỉ ý tưởng | Server action là endpoint công khai, không giữ dữ liệu request ở biến module, chạy song song (kể cả dữ liệu lồng nhau), `after()`, `React.cache()`, đọc tài nguyên tĩnh một lần, cẩn trọng với cache giữa các request. Viết lại bằng lời của mình. Phần còn lại (Prisma, Zod, migration) viết mới từ kiến thức chuẩn |

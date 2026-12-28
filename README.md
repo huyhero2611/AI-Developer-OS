@@ -16,6 +16,7 @@ AI-Developer-OS/
 ├── AGENTS.md                   # Chỉ dẫn cho Codex trong repo này
 ├── .agents/skills/             # Skills cho Codex
 ├── CREDITS.md                   # Nguồn tham khảo và giấy phép
+├── docs/requirements/          # Mẫu BRD và SRS trước khi triển khai
 ├── shared/                      # Tiêu chuẩn dùng chung
 │   ├── engineering-principles.md
 │   ├── coding-standards.md
@@ -27,6 +28,27 @@ AI-Developer-OS/
 └── claude/
     └── CLAUDE.md                # Chỉ dẫn mẫu, copy vào gốc từng dự án
 ```
+
+## Kiểm tra đầu vào và xác nhận hoàn thành
+
+Áp dụng cho mỗi bước hoặc skill Codex thực hiện trong dự án. Kiểm tra đầu ra của các bước trước mà bước này **phụ thuộc**, không bắt buộc chạy lại mọi bước trong quy trình.
+
+1. **Đầu bước — Clear?** Xác định đầu ra cần bàn giao và tiêu chí hoàn thành. Đối chiếu tài liệu, quyết định hoặc kết quả kiểm tra từ bước trước với đầu vào cần thiết cho phạm vi hiện tại. Nếu đã rõ và có căn cứ, tiếp tục, không xin xác nhận lại. Nếu thiếu điều kiện bắt buộc, ghi rõ thiếu gì và phần bị chặn; hỏi đúng quyết định cần người có thẩm quyền chốt, đồng thời tiếp tục phần độc lập. Bước không áp dụng thì bỏ qua và ghi lý do nếu ảnh hưởng bàn giao.
+2. **Cuối bước — Done?** Đối chiếu đầu ra thực tế với tiêu chí đã xác định và chạy kiểm tra phù hợp. Ghi **Hoàn thành**, **Hoàn thành một phần** hoặc **Chưa hoàn thành**, kèm bằng chứng (tài liệu, quyết định, test hoặc kết quả rà), phần còn thiếu và bước tiếp theo. Nếu có kiểm tra bắt buộc chưa chạy hoặc chưa đạt, nêu rõ và không báo hoàn thành cho phần đó. Bước sau dùng kết quả này làm đầu vào.
+
+Ghi ngắn trong nơi đang theo dõi công việc (phản hồi, tài liệu hoặc task); không cần tạo checklist riêng cho thay đổi nhỏ. **Hoàn thành bước hiện tại** không đồng nghĩa khách đã nghiệm thu, đã được giao triển khai, hay đã được phép merge.
+
+## Từ ý tưởng thô đến coding (Codex)
+
+Dùng [`$freelance-requirements-discovery-to-spec`](./.agents/skills/freelance-requirements-discovery-to-spec/SKILL.md) khi bắt đầu từ một ý tưởng chưa rõ hoặc cần soạn/rà BRD và SRS trước khi code.
+
+1. **Discovery → [BRD](./docs/requirements/BRD.template.md):** làm rõ vấn đề, người dùng, mục tiêu và phạm vi MVP. Ghi riêng đề xuất và quyết định còn mở.
+2. **BRD → [SRS](./docs/requirements/SRS.template.md):** đặc tả hành vi hệ thống, quyền, ngoại lệ và cách nghiệm thu. Chỉ bàn giao phần đã đủ rõ; không tự chốt chính sách còn thiếu.
+3. **SRS → thiết kế → coding:** khi được giao triển khai, dùng phần SRS đã sẵn sàng, thiết kế nếu cần và nối mỗi yêu cầu với công việc triển khai và cách kiểm chứng.
+
+Trước khi code, kiểm tra phần yêu cầu được giao đã sẵn sàng và các quyết định thiết kế bắt buộc cho phần đó đã rõ. Sau khi code, đối chiếu tiêu chí nghiệm thu với bằng chứng kiểm thử và [Definition of Done](./shared/delivery-standards.md#definition-of-done) áp dụng cho tính năng; báo riêng phần chưa kiểm chứng.
+
+Nếu yêu cầu cho một tính năng đã rõ, dùng quy trình gọn bên dưới; không bắt buộc tạo cả hai tài liệu.
 
 ## Quy trình làm việc cho mỗi tính năng
 
@@ -41,10 +63,13 @@ Giao từng tính năng một, không giao cả sản phẩm trong một prompt.
 ## Sử dụng skills
 
 - **Codex:** mở repo và gọi skill theo tên, ví dụ `$freelance-requirement-analysis`. Với dự án khác, sao chép thư mục skill cần dùng vào `.agents/skills/` của dự án đó. Các skill không cần bộ Claude để chạy. Đặt chỉ dẫn riêng của dự án trong `AGENTS.md` của dự án đó.
+- **Quy tắc chung cho Codex:** khi mang bộ skill sang dự án khác, đưa [quy tắc kiểm tra đầu vào và xác nhận hoàn thành](#kiểm-tra-đầu-vào-và-xác-nhận-hoàn-thành) vào chỉ dẫn dự án để quy tắc áp dụng cả khi gọi từng skill riêng lẻ.
+- **Mẫu BRD/SRS:** khi chuyển skill discovery sang dự án khác, sao chép cả [thư mục mẫu](./docs/requirements/) vào `docs/requirements/` ở gốc dự án để giữ đúng đường dẫn. Tài liệu điền thực tế thuộc dự án đích, tách khỏi các file mẫu.
 - **Claude Code:** tiếp tục dùng bộ [`skills/`](./skills/) và mẫu [`CLAUDE.md`](./claude/CLAUDE.md). Khi đưa sang dự án khác, đặt các thư mục skill trong `.claude/skills/`.
 
 | Codex (`.agents/skills/`) | Claude Code (`skills/`) | Dùng khi |
 |---|---|---|
+| `freelance-requirements-discovery-to-spec` | — | Từ ý tưởng thô đến BRD/SRS; rà độ sẵn sàng trước khi thiết kế và code |
 | `freelance-requirement-analysis` | `requirement-analysis` | Chốt phạm vi và nghiệm thu |
 | `freelance-minimal-code` | `minimal-code` | Giữ thay đổi nhỏ, tái sử dụng code |
 | `freelance-solution-architecture` | `solution-architecture` | Thiết kế API, dữ liệu và module |
